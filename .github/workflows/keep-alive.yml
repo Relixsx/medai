@@ -1,0 +1,28 @@
+name: Keep MedAI Space awake
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the MedAI Space /health
+        run: |
+          URL="https://relixsx-medai.hf.space/health"
+          echo "Pinging $URL"
+          for i in 1 2 3 4; do
+            code=$(curl -sS -o /tmp/resp.txt -w "%{http_code}" --max-time 90 "$URL" || echo "000")
+            echo "Attempt $i -> HTTP $code"
+            cat /tmp/resp.txt 2>/dev/null || true
+            echo
+            if [ "$code" = "200" ]; then
+              echo "Space is awake and healthy."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "No 200 yet - Space is likely still cold-starting. Ping delivered."
+          exit 0
