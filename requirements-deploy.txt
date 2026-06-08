@@ -1,0 +1,24 @@
+# MedAI backend — SERVING dependencies only (Hugging Face Space).
+# Torch CPU wheels are installed separately in the Dockerfile (smaller than CUDA).
+# Excludes training/FLAN-T5 deps (transformers, datasets, accelerate, sentencepiece)
+# because the API defaults to the deterministic template explainer (USE_LLM_MODEL=false).
+
+Pillow>=10.0.0
+numpy>=1.24.0,<2.0
+scipy>=1.11.0
+
+# Mammogram DICOM support
+pydicom>=2.4.0
+pylibjpeg>=2.0.0
+python-gdcm>=3.0.0
+opencv-python-headless>=4.8.0
+
+# API
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+
+# Chat (Groq via the OpenAI-compatible SDK)
+openai>=1.30.0
+requests>=2.31.0

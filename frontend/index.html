@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MedAI — Breast Cancer Analysis Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06070A;--bg2:#0E1016;--bg3:#161922;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --text:#e8f0ff;--muted:rgba(232,240,255,.66);
+  --teal:#2E8BF5;--teal-dim:rgba(46,139,245,.15);--teal-lt:#A8CBFF;
+  --red:#E24B4A;--red-dim:rgba(226,75,74,.15);
+  --radius:10px;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+button{cursor:pointer;font-family:'Sora',sans-serif}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:.5px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#EAF2FF}
+.nav-title{font-family:'Syne',sans-serif;font-weight:800;font-size:17px}
+.nav-badge{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--teal-dim);color:var(--teal-lt);font-weight:600}
+.nbtn{padding:7px 16px;border-radius:7px;border:.5px solid transparent;background:transparent;color:var(--muted);font-size:13px;transition:all .15s}
+.nbtn:hover{background:var(--bg2);color:var(--text)}
+.nbtn.active{background:var(--teal-dim);color:var(--teal-lt);border-color:rgba(46,139,245,.3)}
+.btn-p{padding:9px 20px;border-radius:8px;border:none;font-size:13px;font-weight:600;background:var(--teal);color:#EAF2FF;transition:background .15s}
+.btn-p:hover{background:#1C72DE}
+.btn-p:disabled{opacity:.5;cursor:not-allowed}
+.btn-o{padding:9px 20px;border-radius:8px;border:.5px solid var(--border2);font-size:13px;background:transparent;color:var(--text);transition:background .15s}
+.btn-o:hover{background:var(--bg2)}
+.page{padding:36px 32px;max-width:1200px;margin:0 auto}
+.hidden{display:none!important}
+.card{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{background:var(--bg2);border:.5px solid var(--border);border-radius:8px;padding:14px}
+.slabel{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.h1{font-family:'Syne',sans-serif;font-weight:800;font-size:40px;line-height:1.1}
+.h2{font-family:'Syne',sans-serif;font-weight:700;font-size:26px}
+.mono{font-family:'JetBrains Mono',monospace}
+.f{display:flex}.fc{display:flex;flex-direction:column}
+.ac{align-items:center}.jb{justify-content:space-between}
+.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g16{gap:16px}.g24{gap:24px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bdanger{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px;background:var(--red-dim);color:#F09595;font-size:13px;font-weight:600;border:.5px solid rgba(226,75,74,.3)}
+.bsafe{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px;background:var(--teal-dim);color:var(--teal-lt);font-size:13px;font-weight:600;border:.5px solid rgba(46,139,245,.3)}
+.bteal{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:var(--teal-dim);color:var(--teal-lt);font-size:12px;font-weight:500}
+.dlive{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 1.5s ease infinite;flex-shrink:0}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:40px 24px;text-align:center;position:relative;transition:all .2s}
+.upload-zone:hover{border-color:var(--teal);background:var(--teal-dim)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.tab-bar{display:flex;gap:4px;border-bottom:.5px solid var(--border);margin-bottom:20px}
+.tab{padding:8px 16px;font-size:13px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--teal-lt);border-bottom-color:var(--teal)}
+.cbar{height:6px;border-radius:3px;background:var(--bg3);overflow:hidden}
+.cfill{height:100%;border-radius:3px;transition:width .6s ease}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:.5px solid var(--border)}
+.mrow:last-child{border-bottom:none}
+.simg{width:100%;aspect-ratio:1;border-radius:var(--radius);object-fit:cover;background:var(--bg3);border:.5px solid var(--border);display:block}
+.scan-tile{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius);border:.5px solid var(--border);background:var(--bg3);display:block}
+.scan-ph{width:100%;aspect-ratio:1;border-radius:var(--radius);border:.5px solid var(--border);background:var(--bg3);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:12px}
+.scan-cap{font-size:10px;color:var(--muted);margin-top:6px;text-align:center}
+.sph{width:100%;aspect-ratio:1;border-radius:var(--radius);background:var(--bg3);border:.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--muted);font-size:13px}
+.aud-sel{background:var(--bg3);border:.5px solid var(--border2);border-radius:7px;padding:7px 12px;color:var(--text);font-family:'Sora',sans-serif;font-size:13px;outline:none}
+.aud-sel:focus{border-color:var(--teal)}
+.chat-panel{border:.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:24px}
+.chat-head{padding:12px 18px;border-bottom:.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2)}
+.chat-body{height:280px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mai{align-self:flex-start;max-width:85%;background:var(--bg2);border:.5px solid var(--border);border-radius:10px 10px 10px 3px;padding:10px 14px;font-size:12.5px;line-height:1.65;animation:fi .25s ease;white-space:pre-wrap}
+.muser{align-self:flex-end;max-width:85%;background:var(--teal);color:#EAF2FF;border-radius:10px 10px 3px 10px;padding:10px 14px;font-size:12.5px;line-height:1.65;animation:fi .25s ease}
+.mai.md{white-space:normal}
+.mai.md p{margin:0 0 8px}
+.mai.md p:last-child{margin-bottom:0}
+.mai.md h3,.mai.md h4,.mai.md h5{font-family:'Syne',sans-serif;margin:11px 0 6px;line-height:1.3;color:var(--text)}
+.mai.md h3{font-size:15px}.mai.md h4{font-size:13.5px}.mai.md h5{font-size:12.5px}
+.mai.md ul,.mai.md ol{margin:4px 0 8px;padding-left:18px}
+.mai.md li{margin:2px 0}
+.mai.md code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.mai.md pre{background:var(--bg3);border:.5px solid var(--border);border-radius:8px;padding:10px;overflow-x:auto;margin:8px 0}
+.mai.md pre code{background:none;padding:0}
+.mai.md strong{color:var(--text);font-weight:600}
+.chat-foot{padding:10px 14px;border-top:.5px solid var(--border);display:flex;gap:8px;background:var(--bg2)}
+.cinp{flex:1;padding:8px 12px;border-radius:7px;border:.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12.5px;font-family:'Sora',sans-serif;outline:none}
+.cinp:focus{border-color:var(--teal)}
+.chip-row{padding:8px 14px;border-top:.5px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;background:var(--bg2)}
+.chip{padding:5px 10px;border-radius:16px;border:.5px solid var(--border2);font-size:11px;background:transparent;color:var(--muted);font-family:'Sora',sans-serif;transition:all .15s;white-space:nowrap}
+.chip:hover{border-color:var(--teal);color:var(--teal-lt);background:var(--teal-dim)}
+.td{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin:0 2px;animation:pulse 1s ease infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+.fcard{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius);padding:20px;transition:border-color .2s}
+.fcard:hover{border-color:var(--teal)}
+.ficon{width:40px;height:40px;border-radius:10px;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:18px}
+.svgi{width:20px;height:20px;stroke:var(--teal-lt);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.site-footer{max-width:1200px;margin:24px auto 0;padding:0 32px 40px}
+.footer-disc{background:var(--red-dim);color:#F09595;border:.5px solid rgba(226,75,74,.25);border-radius:8px;padding:11px 16px;font-size:12.5px;font-weight:600;text-align:center;margin-bottom:22px}
+.footer-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:.5px solid var(--border);padding-top:22px}
+.site-footer a{color:var(--teal-lt);text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+.result-banner{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:var(--radius);border:.5px solid var(--border2)}
+.result-banner.benign{background:var(--teal-dim);border-color:rgba(46,139,245,.4)}
+.result-banner.suspicious{background:var(--red-dim);border-color:rgba(226,75,74,.4)}
+.rb-verdict{display:flex;align-items:center;gap:9px;font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:.01em}
+.result-banner.benign .rb-verdict{color:var(--teal-lt)}
+.result-banner.suspicious .rb-verdict{color:#F4A6A6}
+.rb-conf{text-align:right;line-height:1.1}
+.rb-conf .rb-num{font-family:'JetBrains Mono',monospace;font-size:23px;font-weight:600}
+.rb-conf .rb-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-top:2px}
+.model-chip{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;background:var(--bg3);padding:6px 11px;border-radius:6px;border:.5px solid var(--border)}
+.adv{border-top:.5px solid var(--border);padding-top:10px}
+.adv summary{cursor:pointer;font-size:11px;color:var(--muted);letter-spacing:.04em;list-style:none;user-select:none;display:flex;align-items:center;gap:6px}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:'▸';transition:transform .15s}
+.adv[open] summary::before{transform:rotate(90deg)}
+.adv summary:hover{color:var(--text)}
+.modbar{display:inline-flex;gap:4px;background:var(--bg2);border:.5px solid var(--border);border-radius:9px;padding:4px;margin-bottom:24px}
+.modbtn{padding:7px 18px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:500;font-family:'Sora',sans-serif;cursor:pointer;transition:all .15s}
+.modbtn:hover{color:var(--text)}
+.modbtn.active{background:var(--teal-dim);color:var(--teal-lt)}
+.sample-row{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.sample{cursor:pointer;border:.5px solid var(--border);border-radius:8px;padding:8px;background:var(--bg2);transition:border-color .2s;text-align:center;width:106px}
+.sample:hover{border-color:var(--teal)}
+.sample img{width:90px;height:90px;object-fit:cover;border-radius:6px;display:block;background:var(--bg3)}
+.sample span{display:block;font-size:11px;color:var(--muted);margin-top:6px}
+.api-bar{background:var(--bg3);border:.5px solid var(--border);border-radius:8px;padding:12px 16px;font-size:12px;display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.api-inp{background:transparent;border:none;outline:none;color:var(--teal-lt);font-family:'JetBrains Mono',monospace;font-size:12px;flex:1}
+.sn{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--teal)}
+.stepn{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#EAF2FF;flex-shrink:0}
+.pform{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.pform-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pinp{width:100%;padding:8px 10px;border-radius:7px;border:.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-family:'Sora',sans-serif;outline:none}
+.pinp:focus{border-color:var(--teal)}
+.plabel{font-size:11px;color:var(--muted);margin-bottom:4px;display:block}
+.ptextarea{width:100%;padding:8px 10px;border-radius:7px;border:.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-family:'Sora',sans-serif;outline:none;resize:vertical;min-height:60px}
+.ptextarea:focus{border-color:var(--teal)}
+.ptoggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:12px;user-select:none}
+.ptoggle:hover{color:var(--text)}
+.ebox{font-size:12px;color:#F09595;background:var(--red-dim);border:.5px solid rgba(226,75,74,.3);border-radius:7px;padding:10px 14px;margin-top:8px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="f ac g10">
+    <div class="logo">M</div>
+    <span class="nav-title">MedAI</span>
+    <span class="nav-badge">v2.0</span>
+  </div>
+  <div class="f g6">
+    <button class="nbtn active" id="nb-platform"  onclick="show('platform')">Platform</button>
+    <button class="nbtn"        id="nb-dashboard" onclick="show('dashboard')">Dashboard</button>
+    <button class="nbtn"        id="nb-assistant" onclick="show('assistant')">AI Assistant</button>
+    <button class="nbtn"        id="nb-research"  onclick="show('research')">Research</button>
+  </div>
+  <div class="f g8 ac">
+    <button class="btn-o" style="font-size:12px;display:flex;align-items:center;gap:7px" onclick="checkHealth()">
+      <span id="apidot" style="width:7px;height:7px;border-radius:50%;background:#555;display:inline-block"></span><span id="apistatus">API status</span>
+    </button>
+    <button class="btn-p" onclick="show('dashboard')">Open dashboard →</button>
+  </div>
+</nav>
+
+<!-- PLATFORM -->
+<div id="v-platform" class="page">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding-bottom:48px;border-bottom:.5px solid var(--border)">
+    <div>
+      <div class="bteal" style="margin-bottom:18px">Histopathology · Mammography · Explainable AI</div>
+      <h1 class="h1">AI-powered breast cancer intelligence platform</h1>
+      <p style="color:var(--muted);margin-top:14px;font-size:15px;max-width:480px">Research-grade breast cancer detection across two modalities — histopathology and mammography — with explainable AI. Upload a tissue patch or a mammogram and receive a prediction, a spatial heatmap, and a natural-language report in seconds.</p>
+      <div class="f g12 mt24">
+        <button class="btn-p" style="font-size:14px;padding:11px 24px" onclick="show('dashboard')">Open dashboard →</button>
+        <button class="btn-o" style="font-size:14px;padding:11px 24px" onclick="show('assistant')">Try AI assistant</button>
+      </div>
+      <div class="f g24 mt24" style="flex-wrap:wrap">
+        <div>
+          <div class="slabel" style="margin-bottom:8px">Histopathology module</div>
+          <div class="f g24">
+            <div><div class="sn">88.0%</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Test accuracy</div></div>
+            <div><div class="sn">87.5%</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Sensitivity</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="slabel" style="margin-bottom:8px">Mammography module</div>
+          <div class="f g24">
+            <div><div class="sn">0.8443</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Patient-level AUC</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:6px">SCAN VIEWER</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <img src="samples/histo-tumor.png" alt="Histopathology patch" class="scan-tile" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+          <div class="scan-ph"><svg class="svgi" style="width:30px;height:30px" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.4"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/><circle cx="16" cy="16" r="2.4"/></svg><span>Histopathology</span></div>
+          <div class="scan-cap">Histopathology · H&amp;E patch</div>
+        </div>
+        <div>
+          <img src="samples/mammo-cancer.png" alt="Mammogram" class="scan-tile" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+          <div class="scan-ph"><svg class="svgi" style="width:30px;height:30px" viewBox="0 0 24 24"><path d="M4 20c0-7 4-12 8-12s8 5 8 12"/><circle cx="14" cy="13" r="2"/></svg><span>Mammography</span></div>
+          <div class="scan-cap">Mammography · DICOM view</div>
+        </div>
+      </div>
+      <div class="mono" style="font-size:10px;color:var(--muted);margin:12px 0 6px">SAMPLE RESULT — ILLUSTRATIVE</div>
+      <div class="g2">
+        <div class="card-sm"><div style="font-size:10px;color:var(--muted);margin-bottom:4px" class="mono">PREDICTION</div><div class="bdanger">⚠ MALIGNANT</div></div>
+        <div class="card-sm"><div style="font-size:10px;color:var(--muted);margin-bottom:4px" class="mono">CONFIDENCE</div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--red)">0.94</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="padding:48px 0;border-bottom:.5px solid var(--border)">
+    <div class="slabel">Platform capabilities</div>
+    <h2 class="h2" style="margin-bottom:28px">Two detection modules, one explainable platform</h2>
+
+    <div class="slabel" style="margin-bottom:12px;color:var(--teal-lt)">Histopathology module</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">DenseNet-121</div><div style="font-size:12px;color:var(--muted);line-height:1.5">~7.2M-parameter CNN fine-tuned on 220K deduplicated PCam H&amp;E tissue patches.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="M12 2.5S5 9 5 14a7 7 0 0 0 14 0c0-5-7-11.5-7-11.5z"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">StainJitter (H&amp;E)</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Stain augmentation in HED colour space, reducing lab-specific staining overfitting.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">Sensitivity-first</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Checkpoints selected by validation sensitivity — tuned to catch malignant patches.</div></div>
+    </div>
+
+    <div class="slabel" style="margin:24px 0 12px;color:var(--teal-lt)">Mammography module</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2h14v2"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">EfficientNet-B4 ensemble</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Three EfficientNet-B4 models (seeds 42 / 123 / 999) trained on RSNA data, averaged at inference.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.6-3.6a2 2 0 0 0-2.8 0L6 21"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">DICOM + VOI LUT</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Native DICOM loading with VOI-LUT windowing. Also accepts PNG, JPG and TIFF.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 13 2 2 4-4"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">BI-RADS scoring</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Suggested BI-RADS category (2–5) from malignancy probability. Radiologist confirmation required.</div></div>
+    </div>
+
+    <div class="slabel" style="margin:24px 0 12px;color:var(--teal-lt)">Shared platform layers — both modules</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">Grad-CAM heatmaps</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Spatial attention maps showing which regions drove each prediction.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">LLM explanation</div><div style="font-size:12px;color:var(--muted);line-height:1.5">FLAN-T5 / BioMedLM / Llama 3.2 reports in clinician, researcher or patient modes.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">Chat assistant</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Ask follow-up questions about any result, in clinician, researcher or patient mode.</div></div>
+      <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">Confidence scores</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Calibrated probability scores with raw logits and decision margin.</div></div>
+    </div>
+  </div>
+  <div style="padding:48px 0">
+    <div class="slabel">How it works</div>
+    <h2 class="h2" style="margin-bottom:28px">From scan to report in five steps</h2>
+    <div class="fc g16" style="max-width:600px">
+      <div class="f ac g16"><div class="stepn">1</div><div><div style="font-weight:600;font-size:14px;margin-bottom:3px">Upload a scan</div><div style="font-size:12px;color:var(--muted)">Histology patch (PNG / JPG / TIFF) or mammogram (DICOM / PNG) — drag and drop onto the dashboard</div></div></div>
+      <div class="f ac g16"><div class="stepn">2</div><div><div style="font-weight:600;font-size:14px;margin-bottom:3px">AI detection</div><div style="font-size:12px;color:var(--muted)">Routed by modality — DenseNet-121 for histology patches, the EfficientNet-B4 ensemble for mammograms</div></div></div>
+      <div class="f ac g16"><div class="stepn">3</div><div><div style="font-weight:600;font-size:14px;margin-bottom:3px">Grad-CAM overlay</div><div style="font-size:12px;color:var(--muted)">Spatial heatmap generated showing the regions that drove the prediction</div></div></div>
+      <div class="f ac g16"><div class="stepn">4</div><div><div style="font-weight:600;font-size:14px;margin-bottom:3px">LLM explanation</div><div style="font-size:12px;color:var(--muted)">Audience-tailored natural language report</div></div></div>
+      <div class="f ac g16"><div class="stepn">5</div><div><div style="font-weight:600;font-size:14px;margin-bottom:3px">Chat and review</div><div style="font-size:12px;color:var(--muted)">Ask follow-up questions in the inline chat assistant</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="v-dashboard" class="page hidden">
+  <div class="f ac jb" style="margin-bottom:24px">
+    <div><h2 class="h2">Analysis dashboard</h2><p id="dash-sub" style="color:var(--muted);font-size:13px;margin-top:3px">Upload a histopathology patch to run the full pipeline</p></div>
+    <div class="f g8 ac">
+      <span style="font-size:12px;color:var(--muted)">Audience:</span>
+      <select class="aud-sel" id="audience">
+        <option value="clinician">Clinician</option>
+        <option value="researcher">Researcher</option>
+        <option value="patient">Patient</option>
+      </select>
+    </div>
+  </div>
+
+    <div class="modbar">
+    <button class="modbtn active" id="mod-histo" onclick="switchModality('histo')">Histopathology</button>
+    <button class="modbtn" id="mod-mammo" onclick="switchModality('mammo')">Mammogram</button>
+  </div>
+  <div id="dash-histo">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+    <div>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab('upload',this)">Upload scan</button>
+        <button class="tab"        onclick="switchTab('overlay',this)">Grad-CAM overlay</button>
+        <button class="tab"        onclick="switchTab('raw',this)">Raw heatmap</button>
+      </div>
+      <!-- Patient record (collapsible) -->
+      <div id="pform-wrap">
+        <div class="ptoggle" onclick="togglePatient()">
+          <span id="ptoggle-icon">▶</span>
+          <span>Patient record <span style="font-size:10px;color:var(--teal);margin-left:4px">(optional — improves chat responses)</span></span>
+        </div>
+        <div id="pform-body" class="pform hidden">
+          <div class="pform-grid">
+            <div><label class="plabel">Full name</label><input class="pinp" id="p-name" placeholder="e.g. Amara Nwosu"/></div>
+            <div><label class="plabel">Age</label><input class="pinp" id="p-age" type="number" placeholder="e.g. 52"/></div>
+            <div><label class="plabel">Sex</label>
+              <select class="pinp" id="p-sex">
+                <option value="">Not specified</option>
+                <option>Female</option><option>Male</option><option>Other</option>
+              </select>
+            </div>
+            <div><label class="plabel">Previous scans</label><input class="pinp" id="p-scans" placeholder="e.g. Mammogram 2023 — normal"/></div>
+          </div>
+          <div style="margin-top:10px"><label class="plabel">Medical history</label><textarea class="ptextarea" id="p-history" placeholder="e.g. Family history of breast cancer, BRCA1 carrier, previous lumpectomy 2020..."></textarea></div>
+          <div style="margin-top:10px"><label class="plabel">Current symptoms / reason for scan</label><textarea class="ptextarea" id="p-symptoms" placeholder="e.g. Palpable lump in upper outer quadrant, noticed 3 weeks ago..."></textarea></div>
+        </div>
+      </div>
+
+      <div id="t-upload">
+        <div class="upload-zone" ondragover="event.preventDefault()" ondrop="event.preventDefault();loadFile(event.dataTransfer.files[0])">
+          <input type="file" accept="image/*" onchange="loadFile(this.files[0])"/>
+          <div style="font-size:32px;margin-bottom:10px">📤</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:6px">Drop a histopathology patch here</div>
+          <div style="font-size:12px;color:var(--muted)">PNG · JPG · TIFF · BMP</div>
+        </div>
+        <div id="preview-wrap" class="hidden mt16">
+          <img id="preview-img" class="simg" alt="Uploaded scan"/>
+          <div class="card-sm mt8" style="font-size:12px;color:var(--muted)" id="preview-name"></div>
+        </div>
+      </div>
+      <div id="t-overlay" class="hidden">
+        <div id="oph" class="sph"><div style="font-size:32px">🌡</div><div>Grad-CAM overlay</div><div style="font-size:11px;opacity:.6">Run analysis first</div></div>
+        <img id="oimg" class="simg hidden" alt="Overlay"/>
+        <div id="ostats" class="g2 mt12 hidden">
+          <div class="card-sm"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">Mean activation</div><div class="mono" id="hmean" style="font-size:15px;font-weight:600">—</div></div>
+          <div class="card-sm"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">Peak activation</div><div class="mono" id="hmax" style="font-size:15px;font-weight:600">—</div></div>
+        </div>
+      </div>
+      <div id="t-raw" class="hidden">
+        <div id="rph" class="sph"><div style="font-size:32px">📊</div><div>Raw heatmap</div><div style="font-size:11px;opacity:.6">Greyscale activation map</div></div>
+        <img id="rimg" class="simg hidden" alt="Heatmap"/>
+      </div>
+      <div class="f g8 mt16">
+        <button class="btn-p" id="abtn" style="flex:1" onclick="runAnalysis()" disabled>Analyse scan</button>
+        <button class="btn-o" onclick="resetAll()">Reset</button>
+      </div>
+      <div id="errbox" class="ebox hidden"></div>
+    </div>
+
+    <div>
+      <div id="rph2" class="card f ac" style="min-height:420px;justify-content:center;flex-direction:column;gap:8px;color:var(--muted)">
+        <div style="font-size:32px">🤖</div>
+        <div style="font-size:14px">Upload a scan and click Analyse</div>
+        <div style="font-size:12px;opacity:.6">Results appear here</div>
+      </div>
+      <div id="rpanel" class="hidden">
+        <div class="card">
+          <div class="slabel">AI prediction</div>
+          <div class="f ac jb mt8">
+            <div id="pbadge"></div>
+            <div class="mono" id="pconf" style="font-size:26px;font-weight:700"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin:10px 0 5px">Confidence</div>
+          <div class="cbar"><div class="cfill" id="cfill" style="width:0%"></div></div>
+          <div class="g2 mt16" style="gap:10px">
+            <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Logit · benign</div><div class="mono" id="lg0" style="font-size:14px;font-weight:600">—</div></div>
+            <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Logit · malignant</div><div class="mono" id="lg1" style="font-size:14px;font-weight:600">—</div></div>
+          </div>
+        </div>
+        <div class="card mt16">
+          <div class="slabel">LLM explanation</div>
+          <div class="f ac g8 mt8 mb12" style="margin-bottom:12px">
+            <div class="dlive"></div>
+            <span class="mono" style="font-size:11px;color:var(--muted)" id="englab">template</span>
+            <span style="font-size:11px;color:var(--muted)" id="audlab"></span>
+          </div>
+          <div id="rsum" style="font-size:13px;line-height:1.65;padding-bottom:12px;border-bottom:.5px solid var(--border)"></div>
+          <div id="rdet" class="mt12" style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+          <div id="rdisc" class="mt12" style="font-size:11px;color:#F09595;background:var(--red-dim);padding:8px 12px;border-radius:6px;border:.5px solid rgba(226,75,74,.2)"></div>
+        </div>
+        <div id="spatcard" class="card mt16 hidden">
+          <div class="slabel">Spatial analysis</div>
+          <div id="rspat" class="mt8" style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+        </div>
+        <div class="mt12">
+          <button class="chip" onclick="document.getElementById('rawjson').classList.toggle('hidden')">Show raw JSON</button>
+          <pre id="rawjson" class="hidden mono" style="margin-top:10px;font-size:10px;color:var(--muted);background:var(--bg3);border:.5px solid var(--border);border-radius:7px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline chat -->
+  <div id="chatwrap" class="hidden">
+    <div class="chat-panel">
+      <div class="chat-head">
+        <div class="f ac g10">
+          <div style="width:28px;height:28px;border-radius:7px;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;font-size:13px">🤖</div>
+          <div>
+            <div style="font-weight:600;font-size:13px">AI assistant — ask follow-up questions about this scan</div>
+            <div class="f ac g6 mt8" style="margin-top:4px"><div class="dlive"></div><span class="mono" style="font-size:10px;color:var(--muted)" id="chatmode">Clinician mode</span></div>
+          </div>
+        </div>
+        <div id="chipbar" class="f g6" style="flex-wrap:wrap;justify-content:flex-end;max-width:440px"></div>
+      </div>
+      <div class="chat-body" id="chatbody"></div>
+      <div class="chat-foot">
+        <input class="cinp" id="chatin" placeholder="Ask a follow-up question about this scan..." onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="btn-p" style="padding:8px 16px;font-size:12px" onclick="sendChat()">Ask</button>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="slabel">Try a sample — click to analyse</div>
+    <div class="sample-row">
+      <div class="sample" onclick="loadSample('samples/histo-tumor.png','histo-tumor.png','histo')">
+        <img src="samples/histo-tumor.png" alt="tumor patch"/><span>Tumor patch</span>
+      </div>
+      <div class="sample" onclick="loadSample('samples/histo-normal.png','histo-normal.png','histo')">
+        <img src="samples/histo-normal.png" alt="normal patch"/><span>Normal patch</span>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="dash-mammo" class="hidden">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+    <div>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchMammoTab('upload',this)">Upload mammogram</button>
+        <button class="tab"        onclick="switchMammoTab('overlay',this)">Grad-CAM overlay</button>
+        <button class="tab"        onclick="switchMammoTab('raw',this)">Raw heatmap</button>
+      </div>
+      <div id="mt-upload">
+        <div class="upload-zone" ondragover="event.preventDefault()" ondrop="event.preventDefault();loadMammo(event.dataTransfer.files[0])">
+          <input type="file" accept="image/*,.dcm,.dicom" onchange="loadMammo(this.files[0])"/>
+          <svg class="svgi" style="width:30px;height:30px;margin-bottom:10px;stroke:var(--teal-lt)" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <div style="font-size:14px;font-weight:600;margin-bottom:6px">Drop a mammogram here</div>
+          <div style="font-size:12px;color:var(--muted)">PNG · JPG · TIFF · DICOM (.dcm)</div>
+        </div>
+        <div id="mammo-preview-wrap" class="hidden mt16">
+          <img id="mammo-preview-img" class="simg" alt="Mammogram"/>
+          <div class="card-sm mt8" style="font-size:12px;color:var(--muted)" id="mammo-preview-name"></div>
+        </div>
+      </div>
+      <div id="mt-overlay" class="hidden">
+        <div id="moph" class="sph"><div style="font-size:32px">🌡</div><div>Grad-CAM overlay</div><div style="font-size:11px;opacity:.6">Run analysis first</div></div>
+        <img id="moimg" class="simg hidden" alt="Mammogram overlay"/>
+      </div>
+      <div id="mt-raw" class="hidden">
+        <div id="mrph" class="sph"><div style="font-size:32px">📊</div><div>Raw heatmap</div></div>
+        <img id="mrimg" class="simg hidden" alt="Mammogram heatmap"/>
+      </div>
+      <div class="f g8 mt16">
+        <button class="btn-p" id="mammo-btn" style="flex:1" onclick="runMammo()" disabled>Analyse mammogram</button>
+        <button class="btn-o" onclick="resetMammo()">Reset</button>
+      </div>
+      <div id="mammo-err" class="ebox hidden"></div>
+    </div>
+
+    <div>
+      <div id="mammo-rph" class="card f ac" style="min-height:420px;justify-content:center;flex-direction:column;gap:10px;color:var(--muted)">
+        <svg class="svgi" style="width:34px;height:34px;stroke:var(--muted)" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+        <div style="font-size:14px">Upload a mammogram and click Analyse</div>
+        <div style="font-size:12px;opacity:.6">Supports DICOM, PNG, and JPG</div>
+      </div>
+      <div id="mammo-rpanel" class="hidden">
+        <div class="card">
+          <div class="slabel">AI prediction</div>
+          <div id="mammo-banner" class="result-banner mt8">
+            <div class="rb-verdict" id="mammo-pbadge">—</div>
+            <div class="rb-conf"><div class="rb-num" id="mammo-pconf">—</div><div class="rb-lbl">confidence</div></div>
+          </div>
+          <div class="cbar mt16"><div class="cfill" id="mammo-cfill" style="width:0%"></div></div>
+          <div class="model-chip mt12" id="mammo-modelchip">AUC 0.84 · Sens 70% · Spec 82% · RSNA validation</div>
+          <div class="mt12 card-sm" style="background:var(--bg3)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">BI-RADS suggestion</div>
+            <div id="mammo-birads" style="font-weight:600;font-size:13px"></div>
+          </div>
+          <details class="adv mt12">
+            <summary>Advanced — raw model outputs</summary>
+            <div class="g2" style="gap:10px;margin-top:4px">
+              <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Logit · benign</div><div class="mono" id="mammo-lg0" style="font-size:14px;font-weight:600">—</div></div>
+              <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Logit · malignant</div><div class="mono" id="mammo-lg1" style="font-size:14px;font-weight:600">—</div></div>
+            </div>
+          </details>
+        </div>
+        <div class="card mt16">
+          <div class="slabel">LLM explanation</div>
+          <div class="f ac g8 mt8" style="margin-bottom:12px">
+            <div class="dlive"></div>
+            <span class="mono" style="font-size:11px;color:var(--muted)" id="mammo-eng">AI summary</span>
+          </div>
+          <div id="mammo-sum" style="font-size:13px;line-height:1.65;padding-bottom:12px;border-bottom:.5px solid var(--border)"></div>
+          <div id="mammo-det" class="mt12" style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+          <div id="mammo-disc" class="mt12" style="font-size:11px;color:#F09595;background:var(--red-dim);padding:8px 12px;border-radius:6px;border:.5px solid rgba(226,75,74,.2)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mammochatwrap" class="hidden" style="margin-top:24px">
+    <div class="chat-panel">
+      <div class="chat-head">
+        <div class="f ac g10">
+          <div style="width:28px;height:28px;border-radius:7px;background:var(--teal-dim);display:flex;align-items:center;justify-content:center"><svg class="svgi" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div>
+            <div style="font-weight:600;font-size:13px">AI assistant — ask about this mammogram</div>
+            <div class="f ac g6" style="margin-top:4px"><div class="dlive"></div><span class="mono" style="font-size:10px;color:var(--muted)">powered by gpt-oss-120b</span></div>
+          </div>
+        </div>
+        <div class="f g6" style="flex-wrap:wrap;justify-content:flex-end;max-width:440px">
+          <button class="chip" onclick="askMammo('Why was this mammogram classified this way?')">Why this result?</button>
+          <button class="chip" onclick="askMammo('What does the suggested BI-RADS category mean for next steps?')">BI-RADS</button>
+          <button class="chip" onclick="askMammo('What is the Grad-CAM heatmap showing here?')">Heatmap</button>
+          <button class="chip" onclick="askMammo('Given 70% sensitivity, how should this result be interpreted cautiously?')">Reliability</button>
+        </div>
+      </div>
+      <div class="chat-body" id="mammochatbody"></div>
+      <div class="chat-foot">
+        <input class="cinp" id="mammochatin" placeholder="Ask a follow-up about this mammogram..." onkeydown="if(event.key==='Enter')sendMammoChat()"/>
+        <button class="btn-p" style="padding:8px 16px;font-size:12px" onclick="sendMammoChat()">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info panel -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px">
+    <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">EfficientNet-B4</div><div style="font-size:12px;color:var(--muted);line-height:1.5">19M parameter CNN scaled for 512×512 full-field mammography. RSNA 2022 competition-proven architecture.</div></div>
+    <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM8 11h8M8 15h6"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">BI-RADS scoring</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Automatic BI-RADS category suggestion (2–5) based on malignancy probability. Requires radiologist confirmation.</div></div>
+    <div class="fcard"><div class="ficon"><svg class="svgi" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div style="font-weight:600;font-size:14px;margin-bottom:6px">DICOM support</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Native DICOM (.dcm) loading with VOI LUT windowing. Also accepts PNG, JPG, and TIFF formats.</div></div>
+  </div>
+
+  <div class="card mt20" style="background:var(--bg3)">
+    <div style="font-size:12px;color:var(--muted);line-height:1.6">
+      <strong style="color:var(--text)">Research &amp; educational use only.</strong>
+      This EfficientNet-B4 ensemble (0.84 AUC, ~70% sensitivity / ~82% specificity on RSNA validation) is a research prototype — not a medical device and not a diagnosis. All outputs must be reviewed by a qualified radiologist.
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="slabel">Try a sample — click to analyse</div>
+    <div class="sample-row">
+      <div class="sample" onclick="loadSample('samples/mammo-cancer.png','mammo-cancer.png','mammo')">
+        <img src="samples/mammo-cancer.png" alt="cancer case"/><span>Cancer case</span>
+      </div>
+      <div class="sample" onclick="loadSample('samples/mammo-benign.png','mammo-benign.png','mammo')">
+        <img src="samples/mammo-benign.png" alt="benign case"/><span>Benign case</span>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ASSISTANT -->
+<div id="v-assistant" class="page hidden">
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+    <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;height:560px">
+      <div style="padding:14px 18px;border-bottom:.5px solid var(--border);display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;border-radius:8px;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;font-size:16px">🤖</div>
+        <div>
+          <div style="font-weight:600;font-size:14px">AI radiology assistant</div>
+          <div class="f ac g6 mt8" style="margin-top:4px"><div class="dlive"></div><span class="mono" style="font-size:10px;color:var(--muted)">DenseNet-121 · FLAN-T5 · Grad-CAM</span></div>
+        </div>
+      </div>
+      <div class="chat-body" id="asstbody" style="height:auto;flex:1"></div>
+      <div class="chip-row">
+        <button class="chip" onclick="askAsst('Why might a scan be classified as malignant?')">Why malignant?</button>
+        <button class="chip" onclick="askAsst('Explain what Grad-CAM shows')">Grad-CAM</button>
+        <button class="chip" onclick="askAsst('What does 87.5% sensitivity mean?')">Sensitivity</button>
+        <button class="chip" onclick="askAsst('How does FLAN-T5 generate explanations?')">How LLM works</button>
+      </div>
+      <div class="chat-foot">
+        <input class="cinp" id="asstinp" placeholder="Ask about the model, training, or a scan..." onkeydown="if(event.key==='Enter')sendAsst()"/>
+        <button class="btn-p" style="padding:8px 16px;font-size:12px" onclick="sendAsst()">Send</button>
+      </div>
+    </div>
+    <div class="fc g12">
+      <div class="card">
+        <div class="slabel">Quick topics</div>
+        <div class="fc g4 mt8">
+          <div onclick="askAsst('Explain the DenseNet-121 architecture')" style="padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">› DenseNet-121 architecture</div>
+          <div onclick="askAsst('What is StainJitter and why does it help?')" style="padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">› StainJitter augmentation</div>
+          <div onclick="askAsst('Explain OneCycleLR and why it helped training')" style="padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">› OneCycleLR scheduler</div>
+          <div onclick="askAsst('Explain PCam dataset deduplication')" style="padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">› PCam deduplication</div>
+          <div onclick="askAsst('How does Mixup augmentation work?')" style="padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">› Mixup augmentation</div>
+          <div onclick="askAsst('What improved sensitivity from 80% to 87.5%?')" style="padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">› Training improvements</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="slabel">Connect live scan</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6">Run an analysis in the dashboard first, then return here to ask questions about that specific scan.</p>
+        <button class="btn-p" style="width:100%;margin-top:12px;font-size:12px" onclick="show('dashboard')">Open dashboard →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESEARCH -->
+<div id="v-research" class="page hidden">
+  <div class="slabel">Model card</div>
+  <h2 class="h2" style="margin-bottom:28px">Architecture, datasets &amp; methodology</h2>
+
+  <div class="slabel" style="margin-bottom:12px;color:var(--teal-lt)">Histopathology module</div>
+  <div class="g2">
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">DenseNet-121 backbone</div><div style="font-size:13px;color:var(--muted);line-height:1.6">~7.2M-parameter CNN pretrained on ImageNet. Dense-block feature reuse across layers. Custom head: BN→Dropout(0.4)→Linear(1024→256)→ReLU→BN→Dropout(0.3)→Linear(256→2).</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">PatchCamelyon (PCam)</div><div style="font-size:13px;color:var(--muted);line-height:1.6">H&amp;E patches from Camelyon16 slides. After MD5 deduplication: 220,025 unique samples (benign 130,908 / malignant 89,117 → pos_weight 1.469). Patient-disjoint train / val / test splits.</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Training methodology</div><div style="font-size:13px;color:var(--muted);line-height:1.6">OneCycleLR (max_lr 3e-3, pct_start 0.3) · Mixup (α 0.4) · StainJitter (HED, strength 0.05) · label smoothing 0.1 · checkpoint by validation sensitivity.</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Histopathology results</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Held-out test: 88.0% accuracy, 87.5% sensitivity (val sensitivity 90.3%, best epoch 13/20). Improvement vs baseline +6.8pp (80.7% → 87.5%).</div></div>
+  </div>
+
+  <div class="slabel" style="margin:28px 0 12px;color:var(--teal-lt)">Mammography module</div>
+  <div class="g2">
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">EfficientNet-B4 ensemble</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Three EfficientNet-B4 models (seeds 42 / 123 / 999), probabilities averaged at inference. Member AUCs 0.7989 / 0.8254 / 0.8083.</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">RSNA dataset &amp; preprocessing</div><div style="font-size:13px;color:var(--muted);line-height:1.6">RSNA Screening Mammography (2022). DICOM decoding with VOI-LUT windowing, resized for full-field input. Held-out patient-level validation split.</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Mammography results</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Ensemble patient-level AUC 0.8443 · sensitivity 70.1% · specificity 82.4% (threshold 0.50). Suggested BI-RADS 2–5 derived from malignancy probability.</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Negative ablations</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Breast-ROI cropping reduced AUC (~0.14 drop, aspect-ratio distortion); adding external CBIS-DDSM data hurt (film-vs-digital domain shift). The un-cropped, RSNA-only ensemble is final.</div></div>
+  </div>
+
+  <div class="slabel" style="margin:28px 0 12px;color:var(--teal-lt)">Shared layers — both modules</div>
+  <div class="g2">
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Grad-CAM explainability</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Gradients backpropagated w.r.t. the predicted class at the final conv block → global-average-pooled channel weights → weighted feature sum → ReLU → bilinear upsample to input resolution.</div></div>
+    <div class="fcard"><div style="font-weight:600;font-size:15px;margin-bottom:10px">LLM explanation layer</div><div style="font-size:13px;color:var(--muted);line-height:1.6">FLAN-T5-large / BioMedLM / Llama 3.2 with a deterministic template engine. Three audience modes (clinician, researcher, patient) with genuinely different content.</div></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-disc">Research use only. Not a medical device and not a substitute for professional diagnosis.</div>
+  <div class="footer-row">
+    <div>
+      <div style="font-weight:600;color:var(--text)">MedAI — dual-modality breast cancer detection</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px">Histopathology (DenseNet-121) + mammography (EfficientNet-B4 ensemble) · by Lateef Olatunji</div>
+    </div>
+    <div class="f g16 ac" style="flex-wrap:wrap;font-size:13px">
+      <a href="https://github.com/Relixsx" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:relixsx@gmail.com">Contact</a>
+      <a href="#" onclick="show('research');return false;">Model card</a>
+      <span style="color:var(--muted)">MIT License</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Backend API base URL ───────────────────────────────────────────
+  // Local dev: leave blank — the app uses http://localhost:8000.
+  // Deployment: set to your backend's public URL (e.g. "https://api.example.com"),
+  //   or leave blank to call the same origin the page is served from.
+  window.MEDAI_API_URL =
+    (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:")
+      ? ""                                    // local dev → uses http://localhost:8000
+      : "https://relixsx-medai.hf.space";     // deployed → Hugging Face Space backend
+</script>
+
+<script>
+var currentFile = null;
+var scanResult  = null;
+
+function togglePatient(){
+  var body=document.getElementById('pform-body');
+  var icon=document.getElementById('ptoggle-icon');
+  var hidden=body.classList.contains('hidden');
+  body.classList.toggle('hidden',!hidden);
+  icon.textContent=hidden?'▼':'▶';
+}
+
+var mammoFile = null;
+var mammoResult = null;
+
+function switchMammoTab(name,btn){
+  ['upload','overlay','raw'].forEach(function(t){document.getElementById('mt-'+t).classList.toggle('hidden',t!==name);});
+  document.querySelectorAll('#dash-mammo .tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+function loadMammo(file){
+  if(!file)return;
+  mammoFile=file;
+  var r=new FileReader();
+  r.onload=function(e){
+    document.getElementById('mammo-preview-img').src=e.target.result;
+    document.getElementById('mammo-preview-name').textContent=file.name+' · '+(file.size/1024).toFixed(1)+' KB';
+    document.getElementById('mammo-preview-wrap').classList.remove('hidden');
+    document.getElementById('mammo-btn').disabled=false;
+  };
+  r.readAsDataURL(file);
+  document.getElementById('mammo-rph').style.display='';
+  document.getElementById('mammo-rpanel').classList.add('hidden');
+}
+
+function resetMammo(){
+  mammoFile=null; mammoResult=null;
+  document.getElementById('mammo-preview-wrap').classList.add('hidden');
+  document.getElementById('mammo-btn').disabled=true;
+  document.getElementById('mammo-rph').style.display='';
+  document.getElementById('mammo-rpanel').classList.add('hidden');
+  document.getElementById('mammo-err').classList.add('hidden');
+  ['mo','mr'].forEach(function(p){
+    document.getElementById(p+'img').classList.add('hidden');
+    document.getElementById(p+'ph').style.display='';
+  });
+}
+
+function runMammo(){
+  if(!mammoFile)return;
+  var btn=document.getElementById('mammo-btn'), err=document.getElementById('mammo-err');
+  btn.disabled=true; btn.textContent='Analysing...'; err.classList.add('hidden');
+  var aud=document.getElementById('audience').value;
+  var fd=new FormData(); fd.append('file',mammoFile);
+  fetch(getApi()+'/mammogram/visual?audience='+aud,{method:'POST',body:fd})
+    .then(function(r){
+      if(!r.ok)return r.json().then(function(e){throw new Error(e.detail||r.statusText);});
+      return r.json();
+    })
+    .then(function(d){mammoResult=d; renderMammo(d);})
+    .catch(function(e){err.textContent='Error: '+e.message; err.classList.remove('hidden');})
+    .finally(function(){btn.disabled=false; btn.textContent='Analyse mammogram';});
+}
+
+function renderMammo(d){
+  var mal=d.prediction==='malignant';
+  var banner=document.getElementById('mammo-banner');
+  banner.className='result-banner mt8 '+(mal?'suspicious':'benign');
+  var icon=mal
+    ? '<svg class="svgi" style="stroke:#F4A6A6" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+    : '<svg class="svgi" style="stroke:var(--teal-lt)" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+  document.getElementById('mammo-pbadge').innerHTML=icon+(mal?'Suspicious':'Benign');
+  var pct=(d.confidence*100).toFixed(1)+'%';
+  document.getElementById('mammo-pconf').textContent=pct;
+  var cf=document.getElementById('mammo-cfill'); cf.style.width=pct;
+  cf.style.background=mal?'var(--red)':'var(--teal)';
+  document.getElementById('mammo-birads').textContent=d.birads||'—';
+  document.getElementById('mammo-lg0').textContent=d.logits[0].toFixed(4);
+  document.getElementById('mammo-lg1').textContent=d.logits[1].toFixed(4);
+  document.getElementById('mammo-eng').textContent=(d.engine && d.engine!=='template')?d.engine:'AI summary';
+  document.getElementById('mammo-sum').textContent=d.summary||'';
+  document.getElementById('mammo-det').textContent=d.detail||'';
+  document.getElementById('mammo-disc').textContent=d.disclaimer||'';
+  var mcw=document.getElementById('mammochatwrap');
+  if(mcw){ mcw.classList.remove('hidden'); mammoChatHistory=[]; document.getElementById('mammochatbody').innerHTML=''; }
+  if(d.overlay_b64){
+    var oi=document.getElementById('moimg'); oi.src='data:image/png;base64,'+d.overlay_b64; oi.classList.remove('hidden');
+    document.getElementById('moph').style.display='none';
+  }
+  if(d.heatmap_b64){
+    var ri=document.getElementById('mrimg'); ri.src='data:image/png;base64,'+d.heatmap_b64; ri.classList.remove('hidden');
+    document.getElementById('mrph').style.display='none';
+  }
+  document.getElementById('mammo-rph').style.display='none';
+  document.getElementById('mammo-rpanel').classList.remove('hidden');
+}
+
+function getApi(){
+  var u=(window.MEDAI_API_URL||'').replace(/\/$/,'');
+  if(u) return u;
+  var h=location.hostname;
+  if(location.protocol==='file:' || h==='localhost' || h==='127.0.0.1') return 'http://localhost:8000';
+  return location.origin;
+}
+window.addEventListener('load', checkHealth);
+
+function show(name){
+  ['platform','dashboard','assistant','research'].forEach(function(v){
+    document.getElementById('v-'+v).classList.toggle('hidden',v!==name);
+    if(document.getElementById('nb-'+v))document.getElementById('nb-'+v).classList.toggle('active',v===name);
+  });
+}
+
+function switchModality(name){
+  document.getElementById('dash-histo').classList.toggle('hidden',name!=='histo');
+  document.getElementById('dash-mammo').classList.toggle('hidden',name!=='mammo');
+  document.getElementById('mod-histo').classList.toggle('active',name==='histo');
+  document.getElementById('mod-mammo').classList.toggle('active',name==='mammo');
+  var sub=document.getElementById('dash-sub');
+  if(sub)sub.textContent = name==='mammo'
+    ? 'EfficientNet-B4 mammogram classifier \u00b7 BI-RADS scoring \u00b7 Grad-CAM'
+    : 'Upload a histopathology patch to run the full pipeline';
+}
+
+function checkHealth(){
+  var dot=document.getElementById('apidot'), st=document.getElementById('apistatus');
+  if(dot){dot.style.background='#888'; dot.style.animation='none';}
+  if(st)st.textContent='Checking…';
+  fetch(getApi()+'/health')
+    .then(function(r){if(!r.ok)throw 0; return r.json();})
+    .then(function(){
+      if(dot){dot.style.background='#2E8BF5'; dot.style.animation='pulse 1.5s ease infinite';}
+      if(st)st.textContent='API online';
+    })
+    .catch(function(){
+      if(dot){dot.style.background='#E24B4A'; dot.style.animation='none';}
+      if(st)st.textContent='API offline';
+    });
+}
+
+function loadSample(url,name,modality){
+  fetch(url).then(function(r){
+    if(!r.ok)throw new Error('not found');
+    return r.blob();
+  }).then(function(blob){
+    var file=new File([blob],name,{type:blob.type||'image/png'});
+    if(modality==='mammo'){ if(typeof switchModality==='function')switchModality('mammo'); loadMammo(file); setTimeout(runMammo,200); }
+    else { if(typeof switchModality==='function')switchModality('histo'); loadFile(file); setTimeout(runAnalysis,200); }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }).catch(function(){
+    alert('Could not load the sample image.\n\nIf you opened the page directly (file://), browsers block loading local images. Serve it over HTTP instead:\n\n  cd frontend\n  python3 -m http.server 5500\n\nthen open http://localhost:5500\n\nAlso make sure frontend/samples/ contains the image files.');
+  });
+}
+
+function loadFile(file){
+  if(!file)return;
+  currentFile=file;
+  var r=new FileReader();
+  r.onload=function(e){
+    document.getElementById('preview-img').src=e.target.result;
+    document.getElementById('preview-name').textContent=file.name+' · '+(file.size/1024).toFixed(1)+' KB';
+    document.getElementById('preview-wrap').classList.remove('hidden');
+    document.getElementById('abtn').disabled=false;
+  };
+  r.readAsDataURL(file);
+  resetResults();
+}
+
+function switchTab(name,btn){
+  ['upload','overlay','raw'].forEach(function(t){document.getElementById('t-'+t).classList.toggle('hidden',t!==name);});
+  document.querySelectorAll('#dash-histo .tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+function resetAll(){
+  currentFile=null; scanResult=null;
+  document.getElementById('preview-wrap').classList.add('hidden');
+  document.getElementById('abtn').disabled=true;
+  document.getElementById('chatwrap').classList.add('hidden');
+  resetResults();
+  ['o','r'].forEach(function(p){
+    document.getElementById(p+'img').classList.add('hidden');
+    document.getElementById(p+'ph').style.display='';
+  });
+  document.getElementById('ostats').classList.add('hidden');
+}
+
+function resetResults(){
+  document.getElementById('rph2').style.display='';
+  document.getElementById('rpanel').classList.add('hidden');
+  document.getElementById('errbox').classList.add('hidden');
+  document.getElementById('rawjson').classList.add('hidden');
+}
+
+function runAnalysis(){
+  if(!currentFile)return;
+  var btn=document.getElementById('abtn'), err=document.getElementById('errbox');
+  btn.disabled=true; btn.textContent='Analysing...'; err.classList.add('hidden');
+  var aud=document.getElementById('audience').value;
+  var fd=new FormData(); fd.append('file',currentFile);
+  fetch(getApi()+'/explain/visual?audience='+aud,{method:'POST',body:fd})
+    .then(function(r){
+      if(!r.ok)return r.json().then(function(e){throw new Error(e.detail||r.statusText);});
+      return r.json();
+    })
+    .then(function(d){scanResult=d; renderResults(d,aud);})
+    .catch(function(e){err.textContent='Error: '+e.message; err.classList.remove('hidden');})
+    .finally(function(){btn.disabled=false; btn.textContent='Analyse scan';});
+}
+
+function renderResults(d,aud){
+  var badge=document.getElementById('pbadge');
+  badge.innerHTML=d.prediction==='malignant'?'<span class="bdanger">⚠ Malignant</span>':'<span class="bsafe">✓ Benign</span>';
+  var pct=(d.confidence*100).toFixed(1)+'%';
+  var pc=document.getElementById('pconf'); pc.textContent=pct; pc.style.color=d.prediction==='malignant'?'var(--red)':'var(--teal)';
+  var cf=document.getElementById('cfill'); cf.style.width=pct; cf.style.background=d.prediction==='malignant'?'var(--red)':'var(--teal)';
+  document.getElementById('lg0').textContent=d.logits[0].toFixed(4);
+  document.getElementById('lg1').textContent=d.logits[1].toFixed(4);
+  document.getElementById('englab').textContent=d.engine;
+  document.getElementById('audlab').textContent='· '+aud;
+  document.getElementById('rsum').textContent=d.summary;
+  document.getElementById('rdet').textContent=d.detail;
+  document.getElementById('rdisc').textContent=d.disclaimer;
+  if(d.spatial_summary){document.getElementById('rspat').textContent=d.spatial_summary; document.getElementById('spatcard').classList.remove('hidden');}
+  if(d.overlay_b64){
+    var oi=document.getElementById('oimg'); oi.src='data:image/png;base64,'+d.overlay_b64; oi.classList.remove('hidden');
+    document.getElementById('oph').style.display='none'; document.getElementById('ostats').classList.remove('hidden');
+    document.getElementById('hmean').textContent=(d.heatmap_mean*100).toFixed(1)+'%';
+    document.getElementById('hmax').textContent=(d.heatmap_max*100).toFixed(1)+'%';
+  }
+  if(d.heatmap_b64){
+    var ri=document.getElementById('rimg'); ri.src='data:image/png;base64,'+d.heatmap_b64; ri.classList.remove('hidden');
+    document.getElementById('rph').style.display='none';
+  }
+  document.getElementById('rawjson').textContent=JSON.stringify(d,null,2);
+  document.getElementById('rph2').style.display='none';
+  document.getElementById('rpanel').classList.remove('hidden');
+  openChat(d,aud);
+}
+
+var CHIPS={
+  clinician:['Why this result?','BI-RADS score?','Biopsy needed?','Grad-CAM regions','Model accuracy'],
+  researcher:['Logit math','Grad-CAM method','Training details','Dataset stats','Calibration?'],
+  patient:['Should I worry?','What does this mean?','What happens next?','How accurate?','Explain heatmap'],
+};
+
+function openChat(result,aud){
+  document.getElementById('chatmode').textContent=aud.charAt(0).toUpperCase()+aud.slice(1)+' mode';
+  var bar=document.getElementById('chipbar'); bar.innerHTML='';
+  (CHIPS[aud]||CHIPS.clinician).forEach(function(q){
+    var b=document.createElement('button'); b.className='chip'; b.textContent=q;
+    b.onclick=function(){sendChatMsg(q);}; bar.appendChild(b);
+  });
+  var msgs=document.getElementById('chatbody'); msgs.innerHTML='';
+  var greets={
+    clinician:'Analysis complete. '+result.prediction.toUpperCase()+' at '+(result.confidence*100).toFixed(1)+'% confidence. What would you like to explore further?',
+    researcher:'Output: '+result.prediction.toUpperCase()+' | logits=['+result.logits.map(function(l){return l.toFixed(4);}).join(', ')+'] | P='+result.confidence.toFixed(4)+'. Ask me anything about the model internals.',
+    patient:result.prediction==='malignant'?"The AI flagged something in this sample. I'm here to help you understand what this means. What would you like to know?"
+      :"Good news — the AI found no signs of abnormal tissue. Do you have any questions?",
+  };
+  addCMsg(greets[aud]||greets.clinician,'ai');
+  document.getElementById('chatwrap').classList.remove('hidden');
+  document.getElementById('chatwrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function addCMsg(text,role){
+  var msgs=document.getElementById('chatbody');
+  var d=document.createElement('div'); d.className=role==='ai'?'mai':'muser'; d.textContent=text;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTypingC(){
+  var msgs=document.getElementById('chatbody');
+  var d=document.createElement('div'); d.className='mai'; d.id='typingc';
+  d.innerHTML='<span class="td"></span><span class="td"></span><span class="td"></span>';
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTypingC(){var e=document.getElementById('typingc');if(e)e.remove();}
+
+function sendChat(){
+  var inp=document.getElementById('chatin'), msg=inp.value.trim();
+  if(!msg||!scanResult)return; inp.value=''; sendChatMsg(msg);
+}
+
+function sendChatMsg(message){
+  if(!scanResult)return;
+  addCMsg(message,'user'); showTypingC();
+  var aud=document.getElementById('audience').value;
+  var patient={
+    name:document.getElementById('p-name').value,
+    age:parseInt(document.getElementById('p-age').value)||0,
+    sex:document.getElementById('p-sex').value,
+    medical_history:document.getElementById('p-history').value,
+    symptoms:document.getElementById('p-symptoms').value,
+    previous_scans:document.getElementById('p-scans').value,
+  };
+  fetch(getApi()+'/chat',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:message,audience:aud,prediction:scanResult.prediction,
+      confidence:scanResult.confidence,logits:scanResult.logits,
+      spatial_summary:scanResult.spatial_summary||'',history:[],patient:patient}),
+  })
+    .then(function(r){return r.json();})
+    .then(function(d){removeTypingC(); addCMsg(d.response||'No response.','ai');})
+    .catch(function(e){removeTypingC(); addCMsg('Error: '+e.message,'ai');});
+}
+
+var KB={
+  'why might a scan be classified as malignant':'DenseNet-121 flags a scan as malignant when it detects feature patterns associated with cancerous tissue — irregular nuclear morphology, high cell density, distorted architecture. The Grad-CAM overlay shows exactly which spatial regions triggered these activations.',
+  'explain what grad-cam shows':"Grad-CAM backpropagates the class score's gradient through the final convolutional layer (norm5, 1024×7×7 maps). Channel importance weights are computed via global average pooling of gradients, then used to create a weighted sum of feature maps. ReLU removes negative activations. The result is upsampled to 224×224 and overlaid using a jet colourmap — red = high attention, blue = low attention.",
+  'what does 87.5% sensitivity mean':'Sensitivity of 87.5% means the model correctly identifies 87.5% of actual malignant patches. The 12.5% are missed tumour patches (false negatives). For cancer screening, sensitivity is the most critical metric — missing a cancer is far worse than a false alarm.',
+  'how does flan-t5 generate explanations':'FLAN-T5-large (~780MB) runs entirely locally. The LLMExplainer builds a structured prompt with prediction, confidence, logits, and Grad-CAM spatial findings. A deterministic TemplateEngine provides audience-specific structure; FLAN-T5 supplements with natural language.',
+  'explain the densenet-121 architecture':'DenseNet-121 has 4 dense blocks where every layer receives feature maps from ALL preceding layers via concatenation. This enables feature reuse, reduces vanishing gradients, and allows learning both low-level and high-level features simultaneously.',
+  'what is stainji':'StainJitter perturbs H&E stain concentrations in HED colour space using the Ruifrok & Johnston deconvolution matrix. It randomly scales and shifts each stain channel then reconstructs RGB, simulating real-world staining variation between labs.',
+  'explain onecyclelr':'OneCycleLR ramps the learning rate from low up to max_lr (3e-3) over the first 30% of training, then cosine-anneals back to near zero — stepping every batch. This is why the model kept improving through epoch 13 instead of peaking at epoch 1-2.',
+  'explain pcam dataset deduplication':'The original PCam dataset has 262,144 training images appearing perfectly 50/50 balanced. After MD5 dedup: 220,025 unique samples. Hidden truth: 42,119 duplicate malignant patches were removed, revealing the real distribution is 60% benign / 40% malignant (pos_weight=1.469).',
+  'how does mixup augmentation work':'Mixup blends two training images: mixed = λ·imageA + (1-λ)·imageB with labels also blended. λ is sampled from Beta(0.4, 0.4). This forces the model to learn smooth decision boundaries rather than memorising hard boundaries around specific training examples.',
+  'what improved sensitivity':'Three changes drove sensitivity from 80.7% to 87.5%: (1) PCam deduplication — fixed hidden class imbalance; (2) OneCycleLR — model found better minima and kept improving through epoch 13; (3) Checkpoint by val_sensitivity — stopped selecting low-sensitivity checkpoints.',
+};
+
+function askAsst(q){document.getElementById('asstinp').value=q; sendAsst();}
+
+var asstHistory=[];
+
+function fmtMd(t){
+  var s=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  var blocks=[];
+  s=s.replace(/```([\s\S]*?)```/g,function(m,c){
+    blocks.push('<pre><code>'+c.replace(/^\n+|\n+$/g,'')+'</code></pre>');
+    return '\u0001'+(blocks.length-1)+'\u0001';
+  });
+  function inline(x){
+    return x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+            .replace(/`([^`]+)`/g,'<code>$1</code>');
+  }
+  var lines=s.split('\n'), out=[], i=0;
+  while(i<lines.length){
+    var ln=lines[i], ph=ln.match(/^\u0001(\d+)\u0001$/);
+    if(ph){ out.push(blocks[+ph[1]]); i++; continue; }
+    var h=ln.match(/^(#{1,5})\s+(.*)$/);
+    if(h){ var lv=Math.min(h[1].length+2,5); out.push('<h'+lv+'>'+inline(h[2])+'</h'+lv+'>'); i++; continue; }
+    if(/^\s*[-*]\s+/.test(ln)){
+      var ul=[];
+      while(i<lines.length && /^\s*[-*]\s+/.test(lines[i])){ ul.push('<li>'+inline(lines[i].replace(/^\s*[-*]\s+/,''))+'</li>'); i++; }
+      out.push('<ul>'+ul.join('')+'</ul>'); continue;
+    }
+    if(/^\s*\d+\.\s+/.test(ln)){
+      var ol=[];
+      while(i<lines.length && /^\s*\d+\.\s+/.test(lines[i])){ ol.push('<li>'+inline(lines[i].replace(/^\s*\d+\.\s+/,''))+'</li>'); i++; }
+      out.push('<ol>'+ol.join('')+'</ol>'); continue;
+    }
+    if(ln.trim()===''){ i++; continue; }
+    var para=[ln]; i++;
+    while(i<lines.length && lines[i].trim()!=='' &&
+          !/^(#{1,5}\s|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i]) &&
+          !/^\u0001\d+\u0001$/.test(lines[i])){ para.push(lines[i]); i++; }
+    out.push('<p>'+inline(para.join(' '))+'</p>');
+  }
+  return out.join('');
+}
+
+function sendAsst(){
+  var inp=document.getElementById('asstinp'), msg=inp.value.trim();
+  if(!msg)return; inp.value='';
+  addAMsg(msg,'user');
+  asstHistory.push({role:'user',content:msg});
+  var bubble=addAMsg('','ai'); bubble.classList.add('md'); bubble.textContent='…';
+  fetch(getApi()+'/chat/stream',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({messages:asstHistory, audience:'clinician'})
+  }).then(function(r){
+    if(!r.ok||!r.body){ bubble.textContent='Error: '+(r.statusText||'no response'); return; }
+    var reader=r.body.getReader(), dec=new TextDecoder(), acc='';
+    bubble.textContent='';
+    function pump(){
+      return reader.read().then(function(res){
+        if(res.done){ asstHistory.push({role:'assistant',content:acc}); return; }
+        acc+=dec.decode(res.value,{stream:true});
+        bubble.innerHTML=fmtMd(acc);
+        var b=document.getElementById('asstbody'); b.scrollTop=b.scrollHeight;
+        return pump();
+      });
+    }
+    return pump();
+  }).catch(function(e){ bubble.textContent='Error: '+e.message; });
+}
+
+function addAMsg(text,role){
+  var msgs=document.getElementById('asstbody');
+  var d=document.createElement('div'); d.className=role==='ai'?'mai':'muser'; d.textContent=text;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+  return d;
+}
+
+var mammoChatHistory=[];
+function askMammo(q){ document.getElementById('mammochatin').value=q; sendMammoChat(); }
+function addMMsg(text,role){
+  var b=document.getElementById('mammochatbody');
+  var d=document.createElement('div'); d.className=role==='ai'?'mai':'muser'; d.textContent=text;
+  b.appendChild(d); b.scrollTop=b.scrollHeight; return d;
+}
+function sendMammoChat(){
+  var inp=document.getElementById('mammochatin'), msg=inp.value.trim();
+  if(!msg||!mammoResult)return; inp.value='';
+  addMMsg(msg,'user');
+  mammoChatHistory.push({role:'user',content:msg});
+  var bubble=addMMsg('','ai'); bubble.classList.add('md'); bubble.textContent='…';
+  var aud=document.getElementById('audience')?document.getElementById('audience').value:'clinician';
+  fetch(getApi()+'/chat/stream',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      messages:mammoChatHistory, audience:aud,
+      prediction:mammoResult.prediction||'',
+      confidence:mammoResult.confidence||0,
+      logits:mammoResult.logits||[0,0],
+      birads:mammoResult.birads||'',
+      spatial_summary:mammoResult.spatial_summary||mammoResult.detail||''
+    })
+  }).then(function(r){
+    if(!r.ok||!r.body){ bubble.textContent='Error: '+(r.statusText||'no response'); return; }
+    var reader=r.body.getReader(), dec=new TextDecoder(), acc=''; bubble.textContent='';
+    function pump(){ return reader.read().then(function(res){
+      if(res.done){ mammoChatHistory.push({role:'assistant',content:acc}); return; }
+      acc+=dec.decode(res.value,{stream:true}); bubble.innerHTML=fmtMd(acc);
+      var b=document.getElementById('mammochatbody'); b.scrollTop=b.scrollHeight; return pump();
+    });}
+    return pump();
+  }).catch(function(e){ bubble.textContent='Error: '+e.message; });
+}
+
+addAMsg("Hello, I'm your AI radiology assistant. I can explain the model, training methodology, Grad-CAM, and more. What would you like to know?",'ai');
+checkHealth();
+</script>
+</body>
+</html>

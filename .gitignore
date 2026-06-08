@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.bak
+.DS_Store
+test_images/
+data/
+datasets/
+outputs/
+*.zip
+.env
+.test_tmp/
+training_log.csv

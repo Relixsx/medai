@@ -1,0 +1,23 @@
+# Keep the image small and the build fast — never copy these in
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+*.bak
+*.ipynb
+notebooks/
+
+# Training / data artifacts not needed to serve
+test_images/
+data/
+datasets/
+outputs/
+roi-outputs/
+*.csv
+*.zip
+
+# Local frontend (served separately on Truehost)
+frontend/
