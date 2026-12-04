@@ -17,8 +17,7 @@ FastAPI backend for the MedAI dual-modality breast-cancer platform:
 - **Mammography** — ensemble of 3× EfficientNet-B4 on RSNA (patient-level AUC 0.8443)
 - **Shared** — Grad-CAM heatmaps, audience-aware explanations, Groq-powered chat assistant
 
-**Research / educational use only — not a medical device and not a substitute for professional diagnosis.**
-
+**Research / educational use **
 ## Key endpoints
 - `GET /health`
 - `POST /predict`, `POST /explain/visual` — histopathology
